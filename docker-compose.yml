@@ -1,0 +1,18 @@
+services:
+  backend:
+    build: ./backend
+    image: ${BACKEND_IMAGE:-demo-backend:1}
+    environment:
+      # The secret is read from the .env file. Stop with an error if missing
+      - API_SECRET=${API_SECRET:?Add API_SECRET to the .env file}
+    restart: unless-stopped
+    # No "ports": the backend cannot be reached from outside
+
+  frontend:
+    build: ./frontend
+    image: ${FRONTEND_IMAGE:-demo-frontend:1}
+    ports:
+      - "${HOST_PORT:-8088}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
